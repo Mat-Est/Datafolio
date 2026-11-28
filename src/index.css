@@ -133,3 +133,51 @@
     @apply absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/10 text-white transition-colors hover:bg-white/20;
   }
 }
+
+/* --- Visuel animé « contrôles de cohérence » (stage Crédit Agricole) --- */
+@layer components {
+  .quality-row {
+    @apply flex items-center gap-2 border-b border-black/5 py-[5px] dark:border-white/5;
+  }
+  .quality-badge {
+    @apply ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none;
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  .quality-count { opacity: 0; }
+  .quality-scan {
+    position: absolute; left: 0; right: 0; top: 0; height: 18px; opacity: 0;
+    background: linear-gradient(180deg, transparent, rgb(var(--bleu) / 0.18), transparent);
+    border-bottom: 1px solid rgb(var(--bleu) / 0.5);
+  }
+  .is-playing .quality-scan { animation: quality-scan 5.6s ease-in-out infinite; }
+  .is-playing .quality-badge {
+    animation: quality-badge 5.6s ease-out infinite;
+    animation-delay: calc(var(--i) * 0.42s);
+  }
+  .is-playing .quality-count { animation: quality-count 5.6s ease-out infinite; }
+}
+
+@keyframes quality-scan {
+  0% { top: 0; opacity: 0; }
+  6% { opacity: 1; }
+  55% { top: calc(100% - 18px); opacity: 1; }
+  62%, 100% { top: calc(100% - 18px); opacity: 0; }
+}
+@keyframes quality-badge {
+  0%, 4% { opacity: 0; transform: scale(0.6); }
+  9% { opacity: 1; transform: scale(1.12); }
+  12%, 78% { opacity: 1; transform: scale(1); }
+  88%, 100% { opacity: 0; transform: scale(1); }
+}
+@keyframes quality-count {
+  0%, 52% { opacity: 0; transform: translateY(4px); }
+  60%, 80% { opacity: 1; transform: none; }
+  90%, 100% { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quality-badge, .quality-count { opacity: 1; transform: none; animation: none !important; }
+  .quality-scan { display: none; }
+}
+

@@ -614,8 +614,8 @@ export const projects = [
       { fr: 'Données bancaires', en: 'Banking data', es: 'Datos bancarios', de: 'Bankdaten' },
     ],
     cover: 'images/stage/image.jpg',
-    coverStyle: 'logo',
-    images: ['images/stage/image.jpg'],
+    coverStyle: 'quality',
+    images: ['images/stage/demarche.jpg', 'images/stage/image.jpg'],
     link: null,
   },
   {

@@ -499,7 +499,47 @@ function Section({ id, title, intro, soft = false, children }) {
 // Visuel d'un projet, présenté de façon homogène sur un fond doux de la couleur du projet :
 // - « window » : capture d'écran dans une fenêtre (barre à trois points), qui dépasse en bas ;
 // - « frame »  : image encadrée, entière ;
-// - « logo »   : logo ou illustration centré sur une carte blanche.
+// - « logo »   : logo ou illustration centré sur une carte blanche ;
+// - « quality » : visuel animé des contrôles de cohérence (stage Crédit Agricole).
+// Visuel animé du stage au Crédit Agricole : des lignes de données sont contrôlées une à une
+// (balayage, puis badge « cohérent » ou « anomalie »). L'animation démarre quand la carte
+// entre à l'écran et rejoue tant qu'elle reste visible.
+const QUALITY_ROWS = [true, true, false, true, true, false];
+
+function QualityCover({ project }) {
+  const ref = useRef(null);
+  const [play, setPlay] = useState(() => typeof window !== 'undefined' && !('IntersectionObserver' in window));
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !('IntersectionObserver' in window)) return undefined;
+    const io = new IntersectionObserver(([e]) => setPlay(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <div ref={ref} className={`quality absolute inset-[8%] flex flex-col overflow-hidden rounded-xl border border-black/10 bg-white shadow-xl shadow-black/10 transition-transform duration-500 group-hover:-translate-y-1.5 dark:bg-[#141a22] ${play ? 'is-playing' : ''}`}>
+      <div className="flex items-center gap-2 border-b border-black/5 px-3 py-2 dark:border-white/10">
+        <img src={project.cover} alt="" className="h-5 w-auto rounded-sm bg-white p-0.5" />
+        <span className="text-[11px] font-bold text-[#0f1115] dark:text-white/90">Contrôles de cohérence</span>
+        <span className="quality-count ml-auto rounded-full bg-orange/15 px-2 py-0.5 text-[10px] font-bold text-orange-ink">2 anomalies</span>
+      </div>
+      <div className="relative flex-1 px-3 py-2">
+        <span aria-hidden="true" className="quality-scan" />
+        {QUALITY_ROWS.map((ok, i) => (
+          <div key={i} className="quality-row" style={{ '--i': i }}>
+            <span className="h-1.5 w-[22%] rounded-full bg-black/10 dark:bg-white/15" />
+            <span className="h-1.5 w-[30%] rounded-full bg-black/10 dark:bg-white/15" />
+            <span className="h-1.5 w-[14%] rounded-full bg-black/10 dark:bg-white/15" />
+            <span className={`quality-badge ${ok ? 'bg-vert/15 text-vert-ink' : 'bg-orange/15 text-orange-ink'}`}>
+              {ok ? '✓ cohérent' : '⚠ anomalie'}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ProjectCover({ project, className = '' }) {
   const c = TONES[project.tone];
   const style = project.coverStyle ?? 'frame';
@@ -522,6 +562,7 @@ function ProjectCover({ project, className = '' }) {
             <img src={project.cover} alt="" loading="lazy" className="h-full w-full object-cover" />
           </div>
         )}
+        {style === 'quality' && <QualityCover project={project} />}
         {style === 'logo' && (
           <div className="absolute inset-[13%] rounded-xl border border-black/5 bg-white p-[5%] shadow-lg shadow-black/5 transition-transform duration-500 group-hover:-translate-y-1.5">
             <img src={project.cover} alt="" loading="lazy" className="h-full w-full object-contain" />
