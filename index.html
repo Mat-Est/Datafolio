@@ -10,8 +10,7 @@
   <meta property="og:title" content="Matéo Esteban — Data Engineer" />
   <meta property="og:description" content="Data engineering, analyse de données, tableaux de bord et projets en R, Python et Power BI." />
   <meta property="og:image" content="https://mat-est.github.io/Datafolio/images/portrait/portrait.jpg" />
-  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#0e1116" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#0e1116" />
 
   <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
@@ -23,15 +22,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" />
 
-  <!-- Applique le thème enregistré (ou celui du système) avant l'affichage pour éviter un flash. -->
+  <!-- Applique le thème avant l'affichage pour éviter un flash : sombre sauf choix contraire enregistré. -->
   <script>
     (function () {
       try {
         var t = localStorage.getItem('theme');
-        if (t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-          document.documentElement.classList.add('dark');
-        }
-      } catch (e) { /* stockage indisponible */ }
+        // Thème sombre par défaut ; le clair seulement si le visiteur l'a choisi.
+        if (t !== 'light') document.documentElement.classList.add('dark');
+      } catch (e) { document.documentElement.classList.add('dark'); }
     })();
   </script>
 </head>
