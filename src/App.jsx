@@ -500,13 +500,14 @@ function Section({ id, title, intro, soft = false, children }) {
 // - « window » : capture d'écran dans une fenêtre (barre à trois points), qui dépasse en bas ;
 // - « frame »  : image encadrée, entière ;
 // - « logo »   : logo ou illustration centré sur une carte blanche ;
-// - « quality » : visuel animé des contrôles de cohérence (stage Crédit Agricole).
+// - « quality », « scraping », « budget », « clusters » : visuels animés qui racontent le projet.
 // Visuel animé du stage au Crédit Agricole : des lignes de données sont contrôlées une à une
 // (balayage, puis badge « cohérent » ou « anomalie »). L'animation démarre quand la carte
 // entre à l'écran et rejoue tant qu'elle reste visible.
 const QUALITY_ROWS = [true, true, false, true, true, false];
 
-function QualityCover({ project }) {
+// Lance l'animation d'un visuel quand il est à l'écran (et l'arrête quand il en sort).
+function usePlayWhenVisible() {
   const ref = useRef(null);
   const [play, setPlay] = useState(() => typeof window !== 'undefined' && !('IntersectionObserver' in window));
   useEffect(() => {
@@ -516,6 +517,16 @@ function QualityCover({ project }) {
     io.observe(el);
     return () => io.disconnect();
   }, []);
+  return [ref, play];
+}
+
+const PANEL = 'absolute inset-[8%] flex flex-col overflow-hidden rounded-xl border border-black/10 bg-white shadow-xl shadow-black/10 transition-transform duration-500 group-hover:-translate-y-1.5 dark:bg-[#141a22]';
+const PANEL_HEAD = 'flex items-center gap-2 border-b border-black/5 px-3 py-2 dark:border-white/10';
+const PANEL_TITLE = 'text-[11px] font-bold text-[#0f1115] dark:text-white/90';
+const SKEL = 'h-1.5 rounded-full bg-black/10 dark:bg-white/15';
+
+function QualityCover({ project }) {
+  const [ref, play] = usePlayWhenVisible();
   return (
     <div ref={ref} className={`quality absolute inset-[8%] flex flex-col overflow-hidden rounded-xl border border-black/10 bg-white shadow-xl shadow-black/10 transition-transform duration-500 group-hover:-translate-y-1.5 dark:bg-[#141a22] ${play ? 'is-playing' : ''}`}>
       <div className="flex items-center gap-2 border-b border-black/5 px-3 py-2 dark:border-white/10">
@@ -535,6 +546,123 @@ function QualityCover({ project }) {
             </span>
           </div>
         ))}
+      </div>
+    </div>
+  );
+}
+
+// Web scraping : les étapes E → T → L s'allument, des lignes de produits arrivent,
+// un doublon est écarté, puis les lignes sont chargées dans MySQL.
+const ETL_ROWS = ['ok', 'ok', 'dup', 'ok', 'ok'];
+
+function ScrapingCover() {
+  const [ref, play] = usePlayWhenVisible();
+  return (
+    <div ref={ref} className={`etl ${PANEL} ${play ? 'is-playing' : ''}`}>
+      <div className={PANEL_HEAD}>
+        <span className={PANEL_TITLE}>Pipeline ETL</span>
+        <span className="ml-auto flex items-center gap-1">
+          {['Extraction', 'Transformation', 'Chargement'].map((step, i) => (
+            <span key={step} className="etl-step" style={{ '--i': i }}>{step[0]}</span>
+          ))}
+        </span>
+      </div>
+      <div className="relative flex-1 px-3 py-2">
+        {ETL_ROWS.map((kind, i) => (
+          <div key={i} className={`etl-row ${kind === 'dup' ? 'etl-dup' : ''}`} style={{ '--i': i }}>
+            <span className={`${SKEL} w-[34%]`} />
+            <span className={`${SKEL} w-[14%]`} />
+            <span className={`${SKEL} w-[18%]`} />
+            <span className={`etl-badge ${kind === 'dup' ? 'bg-orange/15 text-orange-ink' : 'bg-violet/15 text-violet-ink'}`}>
+              {kind === 'dup' ? 'doublon' : '→ MySQL'}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Reporting budgétaire : barres mensuelles qui montent, anneau qui se remplit,
+// prévision tracée en pointillés.
+const BUDGET_BARS = [52, 70, 46, 82, 64, 58];
+
+function BudgetCover() {
+  const [ref, play] = usePlayWhenVisible();
+  return (
+    <div ref={ref} className={`budget ${PANEL} ${play ? 'is-playing' : ''}`}>
+      <div className={PANEL_HEAD}>
+        <span className={PANEL_TITLE}>Dépenses mensuelles</span>
+        <span className="ml-auto flex gap-1 text-[9px] font-semibold text-muted">
+          {['Dépenses', 'Revenus', 'Prévisions'].map((tab, i) => (
+            <span key={tab} className="budget-tab" style={{ '--i': i }}>{tab}</span>
+          ))}
+        </span>
+      </div>
+      <div className="relative flex flex-1 items-end gap-3 px-3 pb-3 pt-2">
+        <div className="relative flex h-full flex-1 items-end gap-[6%]">
+          {BUDGET_BARS.map((h, i) => (
+            <span key={i} className="budget-bar" style={{ '--h': `${h}%`, '--i': i }} />
+          ))}
+          <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none" className="pointer-events-none absolute inset-0 h-full w-full overflow-visible">
+            <path className="budget-forecast" d="M2 52 L20 34 L38 50 L56 22 L74 38 L92 30" pathLength="100" />
+          </svg>
+        </div>
+        <div className="w-[26%] shrink-0 self-center">
+          <svg aria-hidden="true" viewBox="0 0 36 36" className="block h-auto w-full">
+            <circle cx="18" cy="18" r="14" fill="none" strokeWidth="5" className="stroke-black/10 dark:stroke-white/10" />
+            <circle cx="18" cy="18" r="14" fill="none" strokeWidth="5" pathLength="100" className="budget-donut" transform="rotate(-90 18 18)" />
+          </svg>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// Générateur de playlists : des morceaux en nuage de points se regroupent en trois
+// grappes colorées (ACP puis K-means), puis les playlists apparaissent.
+// Positions pseudo-aléatoires mais fixes (générateur congruentiel), pour un rendu stable.
+const CLUSTER_POINTS = (() => {
+  let seed = 7;
+  const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const centers = [[22, 24], [74, 22], [50, 50]];
+  return Array.from({ length: 18 }, (_, i) => {
+    const group = i % 3;
+    return {
+      group,
+      x0: 6 + rand() * 86,
+      y0: 6 + rand() * 58,
+      x1: centers[group][0] + (rand() - 0.5) * 18,
+      y1: centers[group][1] + (rand() - 0.5) * 16,
+    };
+  });
+})();
+const CLUSTER_TONES = ['bg-vert', 'bg-bleu', 'bg-orange'];
+const PLAYLISTS = ['Années 80 · énergique', 'Années 2000 · joyeuse', 'Années 2010 · calme'];
+
+function ClusterCover() {
+  const [ref, play] = usePlayWhenVisible();
+  return (
+    <div ref={ref} className={`clusters ${PANEL} ${play ? 'is-playing' : ''}`}>
+      <div className={PANEL_HEAD}>
+        <span className={PANEL_TITLE}>ACP + K-means</span>
+        <span className="cluster-k ml-auto rounded-full bg-vert/15 px-2 py-0.5 text-[10px] font-bold text-vert-ink">k = 3</span>
+      </div>
+      <div className="relative flex-1">
+        {CLUSTER_POINTS.map((p, i) => (
+          <span
+            key={i}
+            className={`cluster-dot ${CLUSTER_TONES[p.group]}`}
+            style={{ '--x0': `${p.x0}%`, '--y0': `${p.y0}%`, '--x1': `${p.x1}%`, '--y1': `${p.y1}%`, '--i': i }}
+          />
+        ))}
+        <div className="absolute inset-x-2 bottom-2 flex flex-wrap justify-center gap-1">
+          {PLAYLISTS.map((name, i) => (
+            <span key={name} className={`cluster-pill ${['bg-vert/15 text-vert-ink', 'bg-bleu/15 text-bleu-ink', 'bg-orange/15 text-orange-ink'][i]}`} style={{ '--i': i }}>
+              {name}
+            </span>
+          ))}
+        </div>
       </div>
     </div>
   );
@@ -563,6 +691,9 @@ function ProjectCover({ project, className = '' }) {
           </div>
         )}
         {style === 'quality' && <QualityCover project={project} />}
+        {style === 'scraping' && <ScrapingCover />}
+        {style === 'budget' && <BudgetCover />}
+        {style === 'clusters' && <ClusterCover />}
         {style === 'logo' && (
           <div className="absolute inset-[13%] rounded-xl border border-black/5 bg-white p-[5%] shadow-lg shadow-black/5 transition-transform duration-500 group-hover:-translate-y-1.5">
             <img src={project.cover} alt="" loading="lazy" className="h-full w-full object-contain" />
