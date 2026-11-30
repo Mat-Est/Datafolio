@@ -676,10 +676,10 @@ export const projects = [
 // questions proposées et leurs réponses sont écrites à l'avance, dans les quatre langues.
 export const assistant = {
   ui: {
-    fr: { open: 'Ouvrir l’assistant Jarvis', close: 'Fermer l’assistant', subtitle: 'Assistant du portfolio', hello: 'Bonjour ! Je réponds aux questions sur les projets de Matéo. Choisis une question :', suggestions: 'Questions proposées', more: 'D’autres questions arrivent bientôt.' },
-    en: { open: 'Open the Jarvis assistant', close: 'Close the assistant', subtitle: 'Portfolio assistant', hello: 'Hi! I answer questions about Matéo’s projects. Pick a question:', suggestions: 'Suggested questions', more: 'More questions coming soon.' },
-    es: { open: 'Abrir el asistente Jarvis', close: 'Cerrar el asistente', subtitle: 'Asistente del portfolio', hello: '¡Hola! Respondo preguntas sobre los proyectos de Matéo. Elige una pregunta:', suggestions: 'Preguntas sugeridas', more: 'Pronto habrá más preguntas.' },
-    de: { open: 'Jarvis-Assistent öffnen', close: 'Assistent schließen', subtitle: 'Portfolio-Assistent', hello: 'Hallo! Ich beantworte Fragen zu Matéos Projekten. Wähle eine Frage:', suggestions: 'Vorgeschlagene Fragen', more: 'Weitere Fragen folgen bald.' },
+    fr: { open: 'Ouvrir l’assistant Jarvis', close: 'Fermer l’assistant', subtitle: 'Assistant du portfolio', hello: 'Bonjour ! Je réponds aux questions sur les projets de Matéo. Choisis une question :', suggestions: 'Questions proposées', more: 'D’autres questions arrivent bientôt.', back: 'Retour aux questions' },
+    en: { open: 'Open the Jarvis assistant', close: 'Close the assistant', subtitle: 'Portfolio assistant', hello: 'Hi! I answer questions about Matéo’s projects. Pick a question:', suggestions: 'Suggested questions', more: 'More questions coming soon.', back: 'Back to questions' },
+    es: { open: 'Abrir el asistente Jarvis', close: 'Cerrar el asistente', subtitle: 'Asistente del portfolio', hello: '¡Hola! Respondo preguntas sobre los proyectos de Matéo. Elige una pregunta:', suggestions: 'Preguntas sugeridas', more: 'Pronto habrá más preguntas.', back: 'Volver a las preguntas' },
+    de: { open: 'Jarvis-Assistent öffnen', close: 'Assistent schließen', subtitle: 'Portfolio-Assistent', hello: 'Hallo! Ich beantworte Fragen zu Matéos Projekten. Wähle eine Frage:', suggestions: 'Vorgeschlagene Fragen', more: 'Weitere Fragen folgen bald.', back: 'Zurück zu den Fragen' },
   },
   faq: [
     {

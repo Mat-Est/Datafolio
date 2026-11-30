@@ -1197,9 +1197,9 @@ function ProjectDetail({ project, t, lang }) {
 const prefersReducedMotion = () =>
   typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-function JarvisOrb({ size = 'lg' }) {
+function JarvisOrb({ size = 'lg', busy = false }) {
   return (
-    <span aria-hidden="true" className={`jorb ${size === 'sm' ? 'jorb-sm' : ''}`}>
+    <span aria-hidden="true" className={`jorb ${size === 'sm' ? 'jorb-sm' : ''} ${busy ? 'jorb-busy' : ''}`}>
       <span className="jorb-dots" />
       <span className="jorb-ring" />
       <span className="jorb-core" />
@@ -1210,14 +1210,16 @@ function JarvisOrb({ size = 'lg' }) {
 function Assistant({ lang }) {
   const ui = tr(assistant.ui, lang);
   const [open, setOpen] = useState(false);
-  const [asked, setAsked] = useState(null); // id de la question posée
+  const [asked, setAsked] = useState(null); // id de la question posée ; null = menu des questions
   const [phase, setPhase] = useState('idle'); // idle → thinking → typing → done
   const [shown, setShown] = useState(0); // caractères de la réponse affichés
   const listRef = useRef(null);
   const closeRef = useRef(null);
+  const backRef = useRef(null);
 
   const item = assistant.faq.find((f) => f.id === asked);
   const answer = item ? tr(item.a, lang) : '';
+  const busy = phase === 'thinking' || phase === 'typing'; // l'orbe passe au jaune
 
   // Échap ferme le panneau ; le focus va sur le bouton de fermeture à l'ouverture.
   useEffect(() => {
@@ -1228,10 +1230,11 @@ function Assistant({ lang }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
-  // « Réflexion » (trois points), puis la réponse s'écrit lettre par lettre.
+  // « Réflexion » (trois points) le temps que la page du projet arrive, puis la réponse
+  // s'écrit lettre par lettre.
   useEffect(() => {
     if (phase === 'thinking') {
-      const id = window.setTimeout(() => setPhase('typing'), 700);
+      const id = window.setTimeout(() => setPhase('typing'), 900);
       return () => window.clearTimeout(id);
     }
     if (phase === 'typing') {
@@ -1244,13 +1247,14 @@ function Assistant({ lang }) {
       }, 18);
       return () => window.clearInterval(id);
     }
+    if (phase === 'done') backRef.current?.focus({ preventScroll: true });
     return undefined;
   }, [phase, answer.length]);
 
   // Garde le bas de la conversation visible pendant l'écriture.
   useEffect(() => {
     const el = listRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (el) el.scrollTop = asked ? el.scrollHeight : 0;
   }, [shown, phase, asked]);
 
   const ask = (f) => {
@@ -1266,7 +1270,12 @@ function Assistant({ lang }) {
     }
   };
 
-  const remaining = assistant.faq.filter((f) => f.id !== asked);
+  const backToMenu = () => {
+    setAsked(null);
+    setPhase('idle');
+    setShown(0);
+  };
+
   const text = phase === 'done' ? answer : answer.slice(0, shown);
 
   return (
@@ -1278,7 +1287,7 @@ function Assistant({ lang }) {
           className="assistant-panel flex max-h-[min(70vh,520px)] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/20"
         >
           <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-            <JarvisOrb size="sm" />
+            <JarvisOrb size="sm" busy={busy} />
             <div className="min-w-0 flex-1">
               <p className="font-display text-sm font-bold tracking-[0.2em] text-ink">JARVIS</p>
               <p className="text-xs text-muted">{ui.subtitle}</p>
@@ -1288,10 +1297,9 @@ function Assistant({ lang }) {
             </button>
           </header>
 
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm leading-relaxed" aria-live="polite">
-            <p className="assistant-msg max-w-[90%] rounded-2xl rounded-tl-sm bg-soft px-3 py-2 text-ink">{ui.hello}</p>
-            {item && (
-              <>
+          {item ? (
+            <>
+              <div key={`answer-${item.id}`} ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm leading-relaxed" aria-live="polite">
                 <p className="assistant-msg ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-bleu px-3 py-2 text-white">{tr(item.q, lang)}</p>
                 {phase === 'thinking' ? (
                   <p className="assistant-msg inline-flex gap-1 rounded-2xl rounded-tl-sm bg-soft px-3 py-3" aria-label="…">
@@ -1303,24 +1311,37 @@ function Assistant({ lang }) {
                     {phase === 'typing' && <span aria-hidden="true" className="assistant-caret" />}
                   </p>
                 )}
-              </>
-            )}
-          </div>
-
-          <div className="border-t border-line px-4 py-3">
-            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">{ui.suggestions}</p>
-            {remaining.length ? (
-              <div className="flex flex-wrap gap-2">
-                {remaining.map((f) => (
-                  <button key={f.id} type="button" onClick={() => ask(f)} disabled={phase === 'thinking' || phase === 'typing'} className="rounded-full border border-line px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:border-bleu-ink hover:text-bleu-ink disabled:opacity-50">
-                    {tr(f.q, lang)}
-                  </button>
-                ))}
               </div>
-            ) : (
-              <p className="text-xs text-muted">{ui.more}</p>
-            )}
-          </div>
+              <div className="border-t border-line px-4 py-3">
+                <button
+                  ref={backRef}
+                  type="button"
+                  onClick={backToMenu}
+                  disabled={busy}
+                  className="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-ink transition-colors hover:border-bleu-ink hover:text-bleu-ink disabled:opacity-40"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  {ui.back}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div key="menu" ref={listRef} className="assistant-view flex-1 overflow-y-auto px-4 py-4 text-sm leading-relaxed">
+              <p className="max-w-[90%] rounded-2xl rounded-tl-sm bg-soft px-3 py-2 text-ink">{ui.hello}</p>
+              <p className="mb-2 mt-4 text-[11px] font-semibold uppercase tracking-wider text-muted">{ui.suggestions}</p>
+              <ul className="space-y-2">
+                {assistant.faq.map((f) => (
+                  <li key={f.id}>
+                    <button type="button" onClick={() => ask(f)} className="group flex w-full items-center gap-2 rounded-xl border border-line px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-bleu-ink hover:text-bleu-ink">
+                      <span className="flex-1">{tr(f.q, lang)}</span>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-bleu-ink" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-3 text-xs text-muted">{ui.more}</p>
+            </div>
+          )}
         </section>
       )}
 
@@ -1331,7 +1352,7 @@ function Assistant({ lang }) {
         aria-expanded={open}
         className="assistant-launcher rounded-full transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bleu-ink"
       >
-        <JarvisOrb />
+        <JarvisOrb busy={busy} />
       </button>
     </div>
   );
@@ -1427,7 +1448,7 @@ export default function App() {
   return (
     <div className="min-h-screen">
       <Header t={t} lang={lang} onLang={changeLang} dark={dark} onToggleTheme={toggleTheme} active={active} />
-      <main>
+      <main key={project ? project.slug : 'home'} className="page-enter">
         {project ? (
           <ProjectDetail project={project} t={t} lang={lang} />
         ) : (
