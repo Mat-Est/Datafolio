@@ -183,16 +183,16 @@
 
 /* --- Visuels animés : web scraping, budget, playlists (même principe que Crédit Agricole) --- */
 @layer components {
-  .etl-step {
-    @apply grid h-4 w-4 place-items-center rounded text-[9px] font-bold text-muted;
-    background: rgb(var(--ink) / 0.06);
+  /* Web scraping : page produit → données en transit → table MySQL */
+  .scrape-tile { @apply rounded-md border border-black/5 p-1 transition-colors dark:border-white/10; }
+  .is-playing .scrape-tile { animation: scrape-tile 4s ease-in-out infinite; animation-delay: calc(var(--i) * 1s); }
+  .scrape-packet {
+    @apply absolute top-1/2 rounded-full bg-violet px-1.5 py-0.5 text-[8px] font-bold leading-none text-white shadow-sm;
+    left: 50%; transform: translate(-50%, calc(-50% + (var(--i) - 1) * 16px));
   }
-  .is-playing .etl-step { animation: etl-step 6s ease-out infinite; animation-delay: calc(var(--i) * 1.1s); }
-  .etl-row { @apply flex items-center gap-2 border-b border-black/5 py-[5px] dark:border-white/5; opacity: 0; transform: translateX(-10%); }
-  .is-playing .etl-row { animation: etl-row 6s ease-out infinite; animation-delay: calc(0.3s + var(--i) * 0.35s); }
-  .is-playing .etl-dup { animation-name: etl-dup; }
-  .etl-badge { @apply ml-auto rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-none; opacity: 0; }
-  .is-playing .etl-badge { animation: etl-badge 6s ease-out infinite; animation-delay: calc(2.6s + var(--i) * 0.25s); }
+  .is-playing .scrape-packet { animation: scrape-packet 2.4s cubic-bezier(.45,0,.55,1) infinite; animation-delay: calc(var(--i) * 0.5s); }
+  .is-playing .scrape-db { animation: scrape-db 2.4s ease-out infinite; }
+  .is-playing .scrape-newrow { animation: scrape-newrow 2.4s ease-out infinite; }
 
   .budget-tab { @apply rounded px-1 py-0.5; }
   .is-playing .budget-tab { animation: budget-tab 6s steps(1) infinite; animation-delay: calc(var(--i) * 2s); }
@@ -214,26 +214,26 @@
   .is-playing .cluster-pill { animation: cluster-pill 6.5s ease-out infinite; animation-delay: calc(var(--i) * 0.2s); }
 }
 
-@keyframes etl-step {
-  0%, 4% { background: rgb(var(--ink) / 0.06); color: rgb(var(--muted)); }
-  8%, 80% { background: rgb(var(--violet)); color: #fff; }
-  92%, 100% { background: rgb(var(--ink) / 0.06); color: rgb(var(--muted)); }
+@keyframes scrape-tile {
+  0%, 100% { border-color: rgb(var(--ink) / 0.06); background: transparent; }
+  8%, 22% { border-color: rgb(var(--violet) / 0.7); background: rgb(var(--violet) / 0.08); }
+  30% { border-color: rgb(var(--ink) / 0.06); background: transparent; }
 }
-@keyframes etl-row {
-  0% { opacity: 0; transform: translateX(-10%); }
-  8%, 82% { opacity: 1; transform: none; }
-  94%, 100% { opacity: 0; transform: none; }
+@keyframes scrape-packet {
+  0% { left: 0%; opacity: 0; transform: translate(0, calc(-50% + (var(--i) - 1) * 16px)) scale(.8); }
+  12% { opacity: 1; transform: translate(0, calc(-50% + (var(--i) - 1) * 16px)) scale(1); }
+  72% { opacity: 1; }
+  88%, 100% { left: 100%; opacity: 0; transform: translate(-100%, calc(-50% + (var(--i) - 1) * 16px)) scale(.8); }
 }
-@keyframes etl-dup {
-  0% { opacity: 0; transform: translateX(-10%); }
-  8%, 40% { opacity: 1; transform: none; text-decoration: none; }
-  50%, 82% { opacity: 0.25; transform: translateX(4%); }
-  94%, 100% { opacity: 0; }
+@keyframes scrape-db {
+  0%, 78% { transform: scale(1); }
+  86% { transform: scale(1.12); }
+  100% { transform: scale(1); }
 }
-@keyframes etl-badge {
-  0% { opacity: 0; transform: scale(0.6); }
-  6%, 60% { opacity: 1; transform: none; }
-  72%, 100% { opacity: 0; }
+@keyframes scrape-newrow {
+  0%, 80% { background: transparent; }
+  88% { background: rgb(var(--violet) / 0.25); }
+  100% { background: transparent; }
 }
 @keyframes budget-tab {
   0% { background: rgb(var(--jaune) / 0.25); color: rgb(var(--ink)); }
@@ -273,7 +273,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .etl-row, .etl-badge, .budget-forecast, .cluster-k, .cluster-pill { opacity: 1; transform: none; animation: none !important; }
+  .scrape-tile, .scrape-packet, .scrape-db, .scrape-newrow { animation: none !important; }
+  .budget-forecast, .cluster-k, .cluster-pill { opacity: 1; transform: none; animation: none !important; }
   .budget-bar { height: var(--h); animation: none !important; }
   .budget-donut { stroke-dasharray: 68 100; animation: none !important; }
   .cluster-dot { opacity: 1; left: var(--x1); top: var(--y1); filter: none; animation: none !important; }

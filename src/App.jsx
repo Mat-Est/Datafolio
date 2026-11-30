@@ -551,33 +551,59 @@ function QualityCover({ project }) {
   );
 }
 
-// Web scraping : les étapes E → T → L s'allument, des lignes de produits arrivent,
-// un doublon est écarté, puis les lignes sont chargées dans MySQL.
-const ETL_ROWS = ['ok', 'ok', 'dup', 'ok', 'ok'];
+// Web scraping : des données (nom, prix, catégorie) quittent une page produit et voyagent
+// jusqu'à une table MySQL, où une nouvelle ligne apparaît. La carte est complète à l'arrêt :
+// l'animation n'ajoute que le mouvement.
+const SCRAPED_FIELDS = ['nom', 'prix', 'catégorie'];
 
 function ScrapingCover() {
   const [ref, play] = usePlayWhenVisible();
   return (
-    <div ref={ref} className={`etl ${PANEL} ${play ? 'is-playing' : ''}`}>
+    <div ref={ref} className={`scrape ${PANEL} ${play ? 'is-playing' : ''}`}>
       <div className={PANEL_HEAD}>
-        <span className={PANEL_TITLE}>Pipeline ETL</span>
-        <span className="ml-auto flex items-center gap-1">
-          {['Extraction', 'Transformation', 'Chargement'].map((step, i) => (
-            <span key={step} className="etl-step" style={{ '--i': i }}>{step[0]}</span>
-          ))}
-        </span>
+        <span className={PANEL_TITLE}>Collecte → base de données</span>
+        <span className="ml-auto rounded-full bg-violet/15 px-2 py-0.5 text-[10px] font-bold text-violet">Python · Selenium</span>
       </div>
-      <div className="relative flex-1 px-3 py-2">
-        {ETL_ROWS.map((kind, i) => (
-          <div key={i} className={`etl-row ${kind === 'dup' ? 'etl-dup' : ''}`} style={{ '--i': i }}>
-            <span className={`${SKEL} w-[34%]`} />
-            <span className={`${SKEL} w-[14%]`} />
-            <span className={`${SKEL} w-[18%]`} />
-            <span className={`etl-badge ${kind === 'dup' ? 'bg-orange/15 text-orange-ink' : 'bg-violet/15 text-violet-ink'}`}>
-              {kind === 'dup' ? 'doublon' : '→ MySQL'}
-            </span>
-          </div>
+      <div className="flex min-h-0 flex-1 flex-row items-center gap-[3%] p-[4%]">
+      <div className="flex h-full w-[34%] shrink-0 flex-col overflow-hidden rounded-lg border border-black/10 dark:border-white/10">
+        <div className="flex items-center gap-1 border-b border-black/5 bg-black/[0.03] px-1.5 py-1 dark:border-white/10 dark:bg-white/5">
+          <span className="truncate rounded bg-black/5 px-1 text-[8px] font-semibold text-muted dark:bg-white/10">boulanger.com</span>
+        </div>
+        <div className="grid flex-1 grid-cols-2 gap-1.5 p-1.5">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="scrape-tile" style={{ '--i': i }}>
+              <span className="block h-[52%] rounded-[3px] bg-black/10 dark:bg-white/10" />
+              <span className={`${SKEL} mt-1 block w-[80%]`} />
+              <span className="mt-1 block h-1.5 w-[45%] rounded-full bg-violet/40" />
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="relative h-full flex-1">
+        <span aria-hidden="true" className="absolute inset-x-0 top-1/2 border-t border-dashed border-violet/40" />
+        {SCRAPED_FIELDS.map((field, i) => (
+          <span key={field} className="scrape-packet" style={{ '--i': i }}>{field}</span>
         ))}
+      </div>
+
+      <div className="flex h-full w-[30%] shrink-0 flex-col items-center justify-center gap-1.5">
+        <svg aria-hidden="true" viewBox="0 0 40 46" className="scrape-db h-[34%] w-auto text-violet">
+          <ellipse cx="20" cy="8" rx="16" ry="6" fill="currentColor" opacity="0.9" />
+          <path d="M4 8v30c0 3.3 7.2 6 16 6s16-2.7 16-6V8c0 3.3-7.2 6-16 6S4 11.3 4 8z" fill="currentColor" opacity="0.55" />
+          <path d="M4 18c0 3.3 7.2 6 16 6s16-2.7 16-6M4 28c0 3.3 7.2 6 16 6s16-2.7 16-6" fill="none" stroke="currentColor" strokeWidth="1.5" opacity="0.9" />
+        </svg>
+        <span className="text-[9px] font-bold text-[#0f1115] dark:text-white/90">MySQL</span>
+        <div className="w-full rounded-md border border-black/10 p-1 dark:border-white/10">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className={`flex gap-1 py-[3px] ${i === 2 ? 'scrape-newrow' : ''}`}>
+              <span className={`${SKEL} w-[45%]`} />
+              <span className={`${SKEL} w-[20%]`} />
+              <span className={`${SKEL} w-[25%]`} />
+            </div>
+          ))}
+        </div>
+      </div>
       </div>
     </div>
   );
