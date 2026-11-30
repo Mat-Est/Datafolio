@@ -9,7 +9,7 @@ export const contact = {
   email: 'promateoesteban1@gmail.com',
   emailHref: 'https://mail.google.com/mail/?view=cm&to=promateoesteban1@gmail.com',
   linkedin: 'https://www.linkedin.com/in/mat%C3%A9o-esteban-9409942a8/',
-  github: 'https://github.com/mat-esteban',
+  github: 'https://github.com/Mat-Est',
 };
 
 export const translations = {

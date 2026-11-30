@@ -800,7 +800,7 @@ function Contact({ t }) {
   const rows = [
     { key: 'email', Icon: Mail, label: t.contact.email, value: contact.email, href: contact.emailHref },
     { key: 'linkedin', Icon: Linkedin, label: 'LinkedIn', value: 'Matéo Esteban', href: contact.linkedin },
-    { key: 'github', Icon: Github, label: 'GitHub', value: 'mat-esteban', href: contact.github },
+    { key: 'github', Icon: Github, label: 'GitHub', value: 'Mat-Est', href: contact.github },
   ];
   return (
     <section id="contact" className="scroll-mt-16 border-t border-line">
