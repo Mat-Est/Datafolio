@@ -671,3 +671,32 @@ export const projects = [
     link: null,
   },
 ];
+
+// Assistant du portfolio : l'orbe « Jarvis » en bas à droite. Pas d'IA en ligne : les
+// questions proposées et leurs réponses sont écrites à l'avance, dans les quatre langues.
+export const assistant = {
+  ui: {
+    fr: { open: 'Ouvrir l’assistant Jarvis', close: 'Fermer l’assistant', subtitle: 'Assistant du portfolio', hello: 'Bonjour ! Je réponds aux questions sur les projets de Matéo. Choisis une question :', suggestions: 'Questions proposées', more: 'D’autres questions arrivent bientôt.' },
+    en: { open: 'Open the Jarvis assistant', close: 'Close the assistant', subtitle: 'Portfolio assistant', hello: 'Hi! I answer questions about Matéo’s projects. Pick a question:', suggestions: 'Suggested questions', more: 'More questions coming soon.' },
+    es: { open: 'Abrir el asistente Jarvis', close: 'Cerrar el asistente', subtitle: 'Asistente del portfolio', hello: '¡Hola! Respondo preguntas sobre los proyectos de Matéo. Elige una pregunta:', suggestions: 'Preguntas sugeridas', more: 'Pronto habrá más preguntas.' },
+    de: { open: 'Jarvis-Assistent öffnen', close: 'Assistent schließen', subtitle: 'Portfolio-Assistent', hello: 'Hallo! Ich beantworte Fragen zu Matéos Projekten. Wähle eine Frage:', suggestions: 'Vorgeschlagene Fragen', more: 'Weitere Fragen folgen bald.' },
+  },
+  faq: [
+    {
+      id: 'criminalite',
+      project: 'criminalite-etats-unis',
+      q: {
+        fr: 'De quoi parle le projet Analyse de la criminalité ?',
+        en: 'What is the crime analysis project about?',
+        es: '¿De qué trata el proyecto de análisis de la criminalidad?',
+        de: 'Worum geht es im Projekt zur Kriminalitätsanalyse?',
+      },
+      a: {
+        fr: 'C’est une application R Shiny que Matéo a conçue pendant son master pour explorer la criminalité aux États-Unis en 2019, à partir des données du FBI et du Département de la Justice. Il a utilisé l’Analyse en Composantes Principales (ACP) pour faire ressortir les grandes tendances, puis un clustering pour relier les taux de criminalité au revenu, à la pauvreté et au chômage. Dans l’application, on explore les données par type de crime et sur une carte par État : les captures sont juste en dessous.',
+        en: 'It is an R Shiny app Matéo built during his master’s degree to explore crime in the United States in 2019, using FBI and Department of Justice data. He used Principal Component Analysis (PCA) to bring out the main trends, then clustering to relate crime rates to income, poverty and unemployment. The app lets you explore the data by type of crime and on a state-level map: the screenshots are just below.',
+        es: 'Es una aplicación R Shiny que Matéo diseñó durante su máster para explorar la criminalidad en Estados Unidos en 2019, con datos del FBI y del Departamento de Justicia. Utilizó el Análisis de Componentes Principales (ACP) para destacar las grandes tendencias y después un clustering para relacionar las tasas de criminalidad con los ingresos, la pobreza y el desempleo. En la aplicación se exploran los datos por tipo de delito y en un mapa por estado: las capturas están justo debajo.',
+        de: 'Es ist eine R-Shiny-Anwendung, die Matéo im Master entwickelt hat, um die Kriminalität in den USA im Jahr 2019 anhand von Daten des FBI und des Justizministeriums zu untersuchen. Mit der Hauptkomponentenanalyse (PCA) hat er die großen Trends herausgearbeitet und anschließend per Clustering die Kriminalitätsraten mit Einkommen, Armut und Arbeitslosigkeit in Beziehung gesetzt. In der Anwendung lassen sich die Daten nach Deliktart und auf einer Karte nach Bundesstaat erkunden: die Screenshots folgen direkt darunter.',
+      },
+    },
+  ],
+};

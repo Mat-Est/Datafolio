@@ -34,7 +34,7 @@ import {
   Workflow,
   X,
 } from 'lucide-react';
-import { LANGS, contact, experiences, projects, skillCategories, translations } from './data';
+import { LANGS, assistant, contact, experiences, projects, skillCategories, translations } from './data';
 
 // --- Couleurs ---
 // Le bleu est l'accent de l'interface ; les autres teintes ne servent qu'aux pastilles
@@ -1191,6 +1191,152 @@ function ProjectDetail({ project, t, lang }) {
 
 // --- Application ---
 
+// Assistant du portfolio : une petite orbe façon Jarvis, en bas à droite. Les réponses sont
+// préparées à l'avance (pas d'IA en ligne) : choisir une question ouvre le projet concerné,
+// puis la réponse s'écrit dans le panneau.
+const prefersReducedMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function JarvisOrb({ size = 'lg' }) {
+  return (
+    <span aria-hidden="true" className={`jorb ${size === 'sm' ? 'jorb-sm' : ''}`}>
+      <span className="jorb-dots" />
+      <span className="jorb-ring" />
+      <span className="jorb-core" />
+    </span>
+  );
+}
+
+function Assistant({ lang }) {
+  const ui = tr(assistant.ui, lang);
+  const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(null); // id de la question posée
+  const [phase, setPhase] = useState('idle'); // idle → thinking → typing → done
+  const [shown, setShown] = useState(0); // caractères de la réponse affichés
+  const listRef = useRef(null);
+  const closeRef = useRef(null);
+
+  const item = assistant.faq.find((f) => f.id === asked);
+  const answer = item ? tr(item.a, lang) : '';
+
+  // Échap ferme le panneau ; le focus va sur le bouton de fermeture à l'ouverture.
+  useEffect(() => {
+    if (!open) return undefined;
+    closeRef.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  // « Réflexion » (trois points), puis la réponse s'écrit lettre par lettre.
+  useEffect(() => {
+    if (phase === 'thinking') {
+      const id = window.setTimeout(() => setPhase('typing'), 700);
+      return () => window.clearTimeout(id);
+    }
+    if (phase === 'typing') {
+      const id = window.setInterval(() => {
+        setShown((n) => {
+          const next = Math.min(n + 3, answer.length);
+          if (next >= answer.length) setPhase('done');
+          return next;
+        });
+      }, 18);
+      return () => window.clearInterval(id);
+    }
+    return undefined;
+  }, [phase, answer.length]);
+
+  // Garde le bas de la conversation visible pendant l'écriture.
+  useEffect(() => {
+    const el = listRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [shown, phase, asked]);
+
+  const ask = (f) => {
+    const target = PROJECT_PREFIX + f.project;
+    if (window.location.hash !== target) window.location.assign(target);
+    setAsked(f.id);
+    if (prefersReducedMotion()) {
+      setShown(tr(f.a, lang).length);
+      setPhase('done');
+    } else {
+      setShown(0);
+      setPhase('thinking');
+    }
+  };
+
+  const remaining = assistant.faq.filter((f) => f.id !== asked);
+  const text = phase === 'done' ? answer : answer.slice(0, shown);
+
+  return (
+    <div className="assistant fixed bottom-4 right-4 z-[45] flex flex-col items-end gap-3 sm:bottom-6 sm:right-6">
+      {open && (
+        <section
+          role="dialog"
+          aria-label={`Jarvis — ${ui.subtitle}`}
+          className="assistant-panel flex max-h-[min(70vh,520px)] w-[min(360px,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-2xl shadow-black/20"
+        >
+          <header className="flex items-center gap-3 border-b border-line px-4 py-3">
+            <JarvisOrb size="sm" />
+            <div className="min-w-0 flex-1">
+              <p className="font-display text-sm font-bold tracking-[0.2em] text-ink">JARVIS</p>
+              <p className="text-xs text-muted">{ui.subtitle}</p>
+            </div>
+            <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label={ui.close} className="rounded-lg p-1.5 text-muted transition-colors hover:bg-soft hover:text-ink">
+              <X className="h-4 w-4" />
+            </button>
+          </header>
+
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto px-4 py-4 text-sm leading-relaxed" aria-live="polite">
+            <p className="assistant-msg max-w-[90%] rounded-2xl rounded-tl-sm bg-soft px-3 py-2 text-ink">{ui.hello}</p>
+            {item && (
+              <>
+                <p className="assistant-msg ml-auto max-w-[85%] rounded-2xl rounded-tr-sm bg-bleu px-3 py-2 text-white">{tr(item.q, lang)}</p>
+                {phase === 'thinking' ? (
+                  <p className="assistant-msg inline-flex gap-1 rounded-2xl rounded-tl-sm bg-soft px-3 py-3" aria-label="…">
+                    <span className="assistant-dot" /><span className="assistant-dot" /><span className="assistant-dot" />
+                  </p>
+                ) : (
+                  <p className="assistant-msg max-w-[90%] rounded-2xl rounded-tl-sm bg-soft px-3 py-2 text-ink">
+                    {text}
+                    {phase === 'typing' && <span aria-hidden="true" className="assistant-caret" />}
+                  </p>
+                )}
+              </>
+            )}
+          </div>
+
+          <div className="border-t border-line px-4 py-3">
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted">{ui.suggestions}</p>
+            {remaining.length ? (
+              <div className="flex flex-wrap gap-2">
+                {remaining.map((f) => (
+                  <button key={f.id} type="button" onClick={() => ask(f)} disabled={phase === 'thinking' || phase === 'typing'} className="rounded-full border border-line px-3 py-1.5 text-left text-xs font-medium text-ink transition-colors hover:border-bleu-ink hover:text-bleu-ink disabled:opacity-50">
+                    {tr(f.q, lang)}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted">{ui.more}</p>
+            )}
+          </div>
+        </section>
+      )}
+
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-label={open ? ui.close : ui.open}
+        aria-expanded={open}
+        className="assistant-launcher rounded-full transition-transform hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-bleu-ink"
+      >
+        <JarvisOrb />
+      </button>
+    </div>
+  );
+}
+
 export default function App() {
   const [lang, setLang] = useState(() => {
     const saved = storage.get('lang');
@@ -1300,6 +1446,7 @@ export default function App() {
           <p>{t.footer}</p>
         </div>
       </footer>
+      <Assistant lang={lang} />
     </div>
   );
 }
