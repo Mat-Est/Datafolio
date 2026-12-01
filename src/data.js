@@ -676,12 +676,44 @@ export const projects = [
 // questions proposées et leurs réponses sont écrites à l'avance, dans les quatre langues.
 export const assistant = {
   ui: {
-    fr: { open: 'Ouvrir l’assistant Jarvis', close: 'Fermer l’assistant', subtitle: 'Assistant du portfolio', hello: 'Bonjour ! Je réponds aux questions sur les projets de Matéo. Choisis une question :', suggestions: 'Questions proposées', more: 'D’autres questions arrivent bientôt.', back: 'Retour aux questions' },
-    en: { open: 'Open the Jarvis assistant', close: 'Close the assistant', subtitle: 'Portfolio assistant', hello: 'Hi! I answer questions about Matéo’s projects. Pick a question:', suggestions: 'Suggested questions', more: 'More questions coming soon.', back: 'Back to questions' },
-    es: { open: 'Abrir el asistente Jarvis', close: 'Cerrar el asistente', subtitle: 'Asistente del portfolio', hello: '¡Hola! Respondo preguntas sobre los proyectos de Matéo. Elige una pregunta:', suggestions: 'Preguntas sugeridas', more: 'Pronto habrá más preguntas.', back: 'Volver a las preguntas' },
-    de: { open: 'Jarvis-Assistent öffnen', close: 'Assistent schließen', subtitle: 'Portfolio-Assistent', hello: 'Hallo! Ich beantworte Fragen zu Matéos Projekten. Wähle eine Frage:', suggestions: 'Vorgeschlagene Fragen', more: 'Weitere Fragen folgen bald.', back: 'Zurück zu den Fragen' },
+    fr: { open: 'Ouvrir l’assistant Jarvis', close: 'Fermer l’assistant', subtitle: 'Assistant du portfolio', hello: 'Bonjour ! Je réponds aux questions sur les projets de Matéo. Choisis une question :', suggestions: 'Questions proposées', back: 'Retour aux questions' },
+    en: { open: 'Open the Jarvis assistant', close: 'Close the assistant', subtitle: 'Portfolio assistant', hello: 'Hi! I answer questions about Matéo’s projects. Pick a question:', suggestions: 'Suggested questions', back: 'Back to questions' },
+    es: { open: 'Abrir el asistente Jarvis', close: 'Cerrar el asistente', subtitle: 'Asistente del portfolio', hello: '¡Hola! Respondo preguntas sobre los proyectos de Matéo. Elige una pregunta:', suggestions: 'Preguntas sugeridas', back: 'Volver a las preguntas' },
+    de: { open: 'Jarvis-Assistent öffnen', close: 'Assistent schließen', subtitle: 'Portfolio-Assistent', hello: 'Hallo! Ich beantworte Fragen zu Matéos Projekten. Wähle eine Frage:', suggestions: 'Vorgeschlagene Fragen', back: 'Zurück zu den Fragen' },
   },
   faq: [
+    {
+      id: 'deep-cut',
+      project: 'deep-cut',
+      q: {
+        fr: 'Qu’est-ce que Deep Cut ?',
+        en: 'What is Deep Cut?',
+        es: '¿Qué es Deep Cut?',
+        de: 'Was ist Deep Cut?',
+      },
+      a: {
+        fr: 'Deep Cut est le projet personnel phare de Matéo : une extension Spicetify qui ajoute un assistant IA directement dans Spotify pour ordinateur. On lui demande des titres méconnus d’un artiste, des artistes à découvrir ou l’histoire d’un genre, et chaque titre proposé est vérifié dans le catalogue Spotify avant d’être affiché, prêt à être écouté ou ajouté à une playlist. C’est codé en TypeScript et React, avec Gemini par défaut et un repli automatique sur Groq.',
+        en: 'Deep Cut is Matéo’s flagship personal project: a Spicetify extension that adds an AI assistant right inside Spotify for desktop. You ask it for an artist’s lesser-known tracks, artists to discover or the history of a genre, and every suggested track is checked against the Spotify catalogue before it is shown, ready to play or add to a playlist. It is built in TypeScript and React, with Gemini by default and an automatic fallback to Groq.',
+        es: 'Deep Cut es el proyecto personal estrella de Matéo: una extensión de Spicetify que añade un asistente de IA dentro de Spotify para ordenador. Se le piden temas poco conocidos de un artista, artistas por descubrir o la historia de un género, y cada tema propuesto se verifica en el catálogo de Spotify antes de mostrarse, listo para escuchar o añadir a una playlist. Está hecho en TypeScript y React, con Gemini por defecto y respaldo automático en Groq.',
+        de: 'Deep Cut ist Matéos wichtigstes privates Projekt: eine Spicetify-Erweiterung, die einen KI-Assistenten direkt in Spotify für den Desktop einbaut. Man fragt nach weniger bekannten Titeln eines Künstlers, neuen Künstlern oder der Geschichte eines Genres, und jeder vorgeschlagene Titel wird im Spotify-Katalog geprüft, bevor er erscheint – bereit zum Abspielen oder für eine Playlist. Umgesetzt in TypeScript und React, standardmäßig mit Gemini und automatischem Ausweichen auf Groq.',
+      },
+    },
+    {
+      id: 'jarvis',
+      project: 'jarvis',
+      q: {
+        fr: 'Comment fonctionne Jarvis, l’assistant local ?',
+        en: 'How does Jarvis, the local assistant, work?',
+        es: '¿Cómo funciona Jarvis, el asistente local?',
+        de: 'Wie funktioniert Jarvis, der lokale Assistent?',
+      },
+      a: {
+        fr: 'Jarvis est un assistant IA que Matéo a conçu pour tourner sur son propre PC, via Ollama : le raisonnement, la mémoire et la voix restent en local. C’est un agent Python qui utilise des outils (mails, météo, actualité, fichiers, rappels) et choisit automatiquement le plus gros modèle qui tient dans la mémoire de la machine. Il gère aussi la recherche dans des documents (RAG), la voix et un mode client / serveur, le tout couvert par 97 tests automatisés.',
+        en: 'Jarvis is an AI assistant Matéo designed to run on his own PC through Ollama: reasoning, memory and voice stay local. It is a Python agent that uses tools (email, weather, news, files, reminders) and automatically picks the largest model that fits in the machine’s memory. It also handles document search (RAG), voice and a client / server mode, all covered by 97 automated tests.',
+        es: 'Jarvis es un asistente de IA que Matéo diseñó para funcionar en su propio PC mediante Ollama: el razonamiento, la memoria y la voz se quedan en local. Es un agente en Python que usa herramientas (correo, tiempo, noticias, archivos, recordatorios) y elige automáticamente el modelo más grande que cabe en la memoria del equipo. También gestiona la búsqueda en documentos (RAG), la voz y un modo cliente / servidor, todo cubierto por 97 pruebas automatizadas.',
+        de: 'Jarvis ist ein KI-Assistent, den Matéo für den eigenen PC entwickelt hat und der über Ollama läuft: Denken, Gedächtnis und Stimme bleiben lokal. Es ist ein Python-Agent, der Werkzeuge nutzt (E-Mails, Wetter, Nachrichten, Dateien, Erinnerungen) und automatisch das größte Modell wählt, das in den Speicher des Rechners passt. Dazu kommen Dokumentensuche (RAG), Sprache und ein Client-/Server-Modus, abgesichert durch 97 automatisierte Tests.',
+      },
+    },
     {
       id: 'criminalite',
       project: 'criminalite-etats-unis',
@@ -696,6 +728,86 @@ export const assistant = {
         en: 'It is an R Shiny app Matéo built during his master’s degree to explore crime in the United States in 2019, using FBI and Department of Justice data. He used Principal Component Analysis (PCA) to bring out the main trends, then clustering to relate crime rates to income, poverty and unemployment. The app lets you explore the data by type of crime and on a state-level map: the screenshots are just below.',
         es: 'Es una aplicación R Shiny que Matéo diseñó durante su máster para explorar la criminalidad en Estados Unidos en 2019, con datos del FBI y del Departamento de Justicia. Utilizó el Análisis de Componentes Principales (ACP) para destacar las grandes tendencias y después un clustering para relacionar las tasas de criminalidad con los ingresos, la pobreza y el desempleo. En la aplicación se exploran los datos por tipo de delito y en un mapa por estado: las capturas están justo debajo.',
         de: 'Es ist eine R-Shiny-Anwendung, die Matéo im Master entwickelt hat, um die Kriminalität in den USA im Jahr 2019 anhand von Daten des FBI und des Justizministeriums zu untersuchen. Mit der Hauptkomponentenanalyse (PCA) hat er die großen Trends herausgearbeitet und anschließend per Clustering die Kriminalitätsraten mit Einkommen, Armut und Arbeitslosigkeit in Beziehung gesetzt. In der Anwendung lassen sich die Daten nach Deliktart und auf einer Karte nach Bundesstaat erkunden: die Screenshots folgen direkt darunter.',
+      },
+    },
+    {
+      id: 'playlists',
+      project: 'playlists-spotify',
+      q: {
+        fr: 'Comment sont générées les playlists Spotify ?',
+        en: 'How are the Spotify playlists generated?',
+        es: '¿Cómo se generan las playlists de Spotify?',
+        de: 'Wie entstehen die Spotify-Playlists?',
+      },
+      a: {
+        fr: 'À partir d’un grand jeu de données Spotify (tempo, énergie, valence, popularité…), l’équipe de Matéo a réduit les dimensions avec une ACP, puis regroupé les morceaux proches avec un K-means. Chaque groupe est associé à une décennie dominante et à une ambiance (énergique, joyeuse, calme), ce qui donne des playlists par époque enrichies de titres au son voisin. Le tout est présenté dans une application R Shiny inspirée de l’interface de Spotify.',
+        en: 'Starting from a large Spotify dataset (tempo, energy, valence, popularity…), Matéo’s team reduced the dimensions with PCA, then grouped similar tracks with K-means. Each cluster is linked to a dominant decade and a mood (energetic, happy, calm), giving playlists per era enriched with similar-sounding tracks. It is all presented in an R Shiny app inspired by Spotify’s interface.',
+        es: 'A partir de un gran conjunto de datos de Spotify (tempo, energía, valencia, popularidad…), el equipo de Matéo redujo las dimensiones con un ACP y agrupó los temas parecidos con K-means. Cada grupo se asocia a una década dominante y a un ambiente (enérgico, alegre, tranquilo), lo que da playlists por época enriquecidas con temas de sonido similar. Todo se presenta en una aplicación R Shiny inspirada en la interfaz de Spotify.',
+        de: 'Ausgehend von einem großen Spotify-Datensatz (Tempo, Energie, Valenz, Popularität …) hat Matéos Team die Dimensionen per PCA reduziert und ähnliche Titel mit K-means gruppiert. Jedes Cluster erhält ein vorherrschendes Jahrzehnt und eine Stimmung (energisch, fröhlich, ruhig) – so entstehen Playlists pro Epoche, ergänzt um ähnlich klingende Titel. Präsentiert wird alles in einer R-Shiny-Anwendung im Stil von Spotify.',
+      },
+    },
+    {
+      id: 'epsm',
+      project: 'epsm-charcot',
+      q: {
+        fr: 'Qu’a réalisé Matéo pour l’EPSM Jean-Martin Charcot ?',
+        en: 'What did Matéo build for the EPSM Jean-Martin Charcot?',
+        es: '¿Qué hizo Matéo para el EPSM Jean-Martin Charcot?',
+        de: 'Was hat Matéo für das EPSM Jean-Martin Charcot entwickelt?',
+      },
+      a: {
+        fr: 'Avec son équipe, Matéo a conçu une application R Shiny de datavisualisation pour cet établissement de santé mentale de Vannes. Elle rend lisibles des données médicales complexes (actes ambulatoires et hospitalisations) grâce à des graphiques Plotly interactifs et à des filtres par sexe, unité médicale, diagnostic et âge. L’application respecte les contraintes réelles de l’établissement : confidentialité, nomenclature CIM-10 et mise à jour annuelle.',
+        en: 'With his team, Matéo designed an R Shiny data visualisation app for this mental health hospital in Vannes. It makes complex medical data (outpatient care and hospital stays) readable with interactive Plotly charts and filters by sex, medical unit, diagnosis and age. The app meets the hospital’s real constraints: confidentiality, ICD-10 coding and yearly updates.',
+        es: 'Con su equipo, Matéo diseñó una aplicación R Shiny de visualización de datos para este centro de salud mental de Vannes. Hace legibles datos médicos complejos (actos ambulatorios y hospitalizaciones) con gráficos interactivos de Plotly y filtros por sexo, unidad médica, diagnóstico y edad. La aplicación respeta las restricciones reales del centro: confidencialidad, nomenclatura CIE-10 y actualización anual.',
+        de: 'Mit seinem Team hat Matéo eine R-Shiny-Anwendung zur Datenvisualisierung für diese psychiatrische Klinik in Vannes entwickelt. Sie macht komplexe medizinische Daten (ambulante Leistungen und Klinikaufenthalte) mit interaktiven Plotly-Grafiken und Filtern nach Geschlecht, Station, Diagnose und Alter lesbar. Dabei berücksichtigt sie die realen Vorgaben der Klinik: Vertraulichkeit, ICD-10-Klassifikation und jährliche Aktualisierung.',
+      },
+    },
+    {
+      id: 'scraping',
+      project: 'web-scraping-etl',
+      q: {
+        fr: 'Comment fonctionne le pipeline de web scraping ?',
+        en: 'How does the web scraping pipeline work?',
+        es: '¿Cómo funciona el pipeline de web scraping?',
+        de: 'Wie funktioniert die Web-Scraping-Pipeline?',
+      },
+      a: {
+        fr: 'C’est un pipeline ETL complet en Python. Il extrait le nom, le prix et la catégorie des produits électroménagers de Boulanger.com avec BeautifulSoup et Selenium (pour les pages dynamiques), nettoie les données (doublons, conversion des prix), puis les charge automatiquement dans une base MySQL. Matéo a aussi tenu compte des règles éthiques du scraping : respect du robots.txt et de la fréquence des requêtes.',
+        en: 'It is a complete ETL pipeline in Python. It extracts the name, price and category of home appliances from Boulanger.com with BeautifulSoup and Selenium (for dynamic pages), cleans the data (duplicates, price conversion), then loads it automatically into a MySQL database. Matéo also followed scraping ethics: respecting robots.txt and request rates.',
+        es: 'Es un pipeline ETL completo en Python. Extrae el nombre, el precio y la categoría de los electrodomésticos de Boulanger.com con BeautifulSoup y Selenium (para las páginas dinámicas), limpia los datos (duplicados, conversión de precios) y los carga automáticamente en una base MySQL. Matéo también tuvo en cuenta la ética del scraping: respeto del robots.txt y de la frecuencia de peticiones.',
+        de: 'Es ist eine vollständige ETL-Pipeline in Python. Sie extrahiert Name, Preis und Kategorie von Haushaltsgeräten auf Boulanger.com mit BeautifulSoup und Selenium (für dynamische Seiten), bereinigt die Daten (Duplikate, Preisumrechnung) und lädt sie automatisch in eine MySQL-Datenbank. Dabei hat Matéo auch die Regeln für ethisches Scraping beachtet: robots.txt und Anfragefrequenz.',
+      },
+    },
+    {
+      id: 'credit-agricole',
+      project: 'stage-credit-agricole',
+      q: {
+        fr: 'Qu’a fait Matéo pendant son stage au Crédit Agricole ?',
+        en: 'What did Matéo do during his internship at Crédit Agricole?',
+        es: '¿Qué hizo Matéo durante sus prácticas en Crédit Agricole?',
+        de: 'Was hat Matéo im Praktikum bei Crédit Agricole gemacht?',
+      },
+      a: {
+        fr: 'D’avril à juin 2025, Matéo a été data analyst stagiaire au Crédit Agricole. Il a mis en place des contrôles de cohérence sur des données bancaires, recensé les anomalies et traité les données, avec Excel, VBA et Power BI. Ce travail a contribué à optimiser des processus internes et lui a permis de monter en compétences sur l’écosystème des données bancaires.',
+        en: 'From April to June 2025, Matéo was a data analyst intern at Crédit Agricole. He set up consistency checks on banking data, logged anomalies and processed the data with Excel, VBA and Power BI. This work helped streamline internal processes and gave him hands-on experience of the banking data ecosystem.',
+        es: 'De abril a junio de 2025, Matéo fue data analyst en prácticas en Crédit Agricole. Implantó controles de coherencia sobre datos bancarios, inventarió las anomalías y trató los datos con Excel, VBA y Power BI. Este trabajo ayudó a optimizar procesos internos y le permitió ganar experiencia en el ecosistema de los datos bancarios.',
+        de: 'Von April bis Juni 2025 war Matéo Data-Analyst-Praktikant bei Crédit Agricole. Er hat Konsistenzprüfungen für Bankdaten eingerichtet, Anomalien erfasst und die Daten mit Excel, VBA und Power BI verarbeitet. Die Arbeit trug zur Optimierung interner Prozesse bei und gab ihm praktische Erfahrung mit Bankdaten.',
+      },
+    },
+    {
+      id: 'budget',
+      project: 'reporting-budgetaire',
+      q: {
+        fr: 'À quoi sert le reporting budgétaire mensuel ?',
+        en: 'What is the monthly budget report for?',
+        es: '¿Para qué sirve el reporting presupuestario mensual?',
+        de: 'Wofür dient das monatliche Budget-Reporting?',
+      },
+      a: {
+        fr: 'C’est un outil personnel de suivi de budget. Les dépenses sont saisies dans un fichier Excel protégé par des contrôles d’intégrité, puis une macro VBA met à jour un rapport Power BI. Le rapport a quatre onglets : dépenses détaillées, revenus, vue d’ensemble et prévisions, pour suivre sa situation plus finement que dans une application bancaire.',
+        en: 'It is a personal budget tracking tool. Expenses are entered in an Excel file protected by integrity checks, then a VBA macro refreshes a Power BI report. The report has four tabs: detailed expenses, income, overview and forecasts, giving a finer view than a banking app.',
+        es: 'Es una herramienta personal de seguimiento del presupuesto. Los gastos se introducen en un archivo Excel protegido por controles de integridad y una macro VBA actualiza un informe de Power BI. El informe tiene cuatro pestañas: gastos detallados, ingresos, visión general y previsiones, para seguir la situación con más detalle que en una app bancaria.',
+        de: 'Es ist ein privates Tool zur Budgetverfolgung. Die Ausgaben werden in eine Excel-Datei mit Integritätsprüfungen eingetragen, anschließend aktualisiert ein VBA-Makro einen Power-BI-Bericht. Der Bericht hat vier Reiter – detaillierte Ausgaben, Einnahmen, Gesamtübersicht und Prognosen – und ist damit genauer als eine Banking-App.',
       },
     },
   ],

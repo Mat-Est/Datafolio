@@ -1339,7 +1339,6 @@ function Assistant({ lang }) {
                   </li>
                 ))}
               </ul>
-              <p className="mt-3 text-xs text-muted">{ui.more}</p>
             </div>
           )}
         </section>
