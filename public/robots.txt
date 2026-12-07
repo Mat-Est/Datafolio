@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://mat-est.github.io/Datafolio/sitemap.xml
