@@ -735,6 +735,111 @@ function ClusterCover() {
   );
 }
 
+// Deep Cut : une question, puis trois titres proposés par l'IA, chacun vérifié dans Spotify.
+const DEEPCUT_TRACKS = [['78%', '52%'], ['64%', '40%'], ['72%', '46%']];
+
+function DeepCutCover() {
+  const [ref, play] = usePlayWhenVisible();
+  return (
+    <div ref={ref} className={`${PANEL} ${play ? 'is-playing' : ''}`}>
+      <div className={PANEL_HEAD}>
+        <span className="h-2 w-2 rounded-full bg-violet" />
+        <span className={PANEL_TITLE}>Deep Cut</span>
+        <span className="ml-auto rounded-full bg-violet/15 px-2 py-0.5 text-[10px] font-bold text-violet">IA · Spotify</span>
+      </div>
+      <div className="flex flex-1 flex-col gap-[6%] p-[5%]">
+        <span className="cv-pop ml-auto rounded-2xl rounded-tr-sm bg-violet px-2.5 py-1 text-[10px] font-semibold text-white" style={{ '--i': 0 }}>Des deep cuts de Radiohead ?</span>
+        {DEEPCUT_TRACKS.map(([a, b], i) => (
+          <div key={i} className="cv-pop flex items-center gap-2 rounded-lg border border-black/5 p-1.5 dark:border-white/10" style={{ '--i': i + 1 }}>
+            <span className="grid h-6 w-6 shrink-0 place-items-end justify-center gap-px rounded bg-gradient-to-br from-violet/60 to-bleu/50 p-1">
+              {i === 0 && <span className="flex h-full items-end gap-px">{[0, 1, 2].map((k) => <span key={k} className="cv-eq w-[3px] rounded-sm bg-white" style={{ '--i': k }} />)}</span>}
+            </span>
+            <span className="flex min-w-0 flex-1 flex-col gap-1">
+              <span className={SKEL} style={{ width: a }} />
+              <span className="h-1.5 rounded-full bg-black/5 dark:bg-white/10" style={{ width: b }} />
+            </span>
+            <span className="cv-badge rounded-full bg-vert/15 px-1.5 py-0.5 text-[9px] font-bold text-vert-ink" style={{ '--i': i + 1 }}>✓ vérifié</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// Jarvis : l'orbe écoute (onde sonore), puis appelle ses outils.
+function JarvisCover() {
+  const [ref, play] = usePlayWhenVisible();
+  return (
+    <div ref={ref} className={`${PANEL} !bg-[#030a12] ${play ? 'is-playing' : ''}`}>
+      <div className="flex flex-1 flex-col items-center justify-center gap-[5%] p-[5%]">
+        <span className="scale-125"><JarvisOrb busy={false} /></span>
+        <span className="text-[9px] font-bold tracking-[0.4em] text-[#46e3ff]">JARVIS</span>
+        <span className="flex h-5 items-center gap-[3px]">
+          {Array.from({ length: 14 }, (_, i) => <span key={i} className="cv-wave w-[3px] rounded-full bg-[#46e3ff]/80" style={{ '--i': i, height: `${25 + ((i * 37) % 70)}%` }} />)}
+        </span>
+        <span className="text-[10px] italic text-white/70">« Résume mes mails du jour »</span>
+        <span className="flex gap-1.5">
+          {['mails', 'météo', 'agenda'].map((tool, i) => (
+            <span key={tool} className="cv-badge rounded-full border border-[#46e3ff]/40 px-2 py-0.5 text-[9px] font-bold text-[#8cecff]" style={{ '--i': i + 1 }}>✓ {tool}</span>
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+// Criminalité : cercle des corrélations de l'ACP, les variables se tracent depuis le centre.
+const CRIME_VARS = [['Violents', 40, 12], ['Biens', 82, 22], ['Pauvreté', 70, 56], ['Revenu', 18, 50]];
+const CRIME_STATES = [[30, 30], [58, 26], [66, 44], [44, 48], [36, 40], [54, 36], [62, 30], [40, 26]];
+
+function CrimeCover() {
+  const [ref, play] = usePlayWhenVisible();
+  return (
+    <div ref={ref} className={`${PANEL} ${play ? 'is-playing' : ''}`}>
+      <div className={PANEL_HEAD}>
+        <span className={PANEL_TITLE}>ACP · 50 États</span>
+        <span className="ml-auto rounded-full bg-rouge/15 px-2 py-0.5 text-[10px] font-bold text-rouge-ink">2019</span>
+      </div>
+      <svg viewBox="0 0 100 68" className="flex-1 text-rouge" aria-hidden="true">
+        <circle cx="50" cy="34" r="28" fill="none" stroke="currentColor" strokeOpacity=".25" strokeDasharray="2 2" />
+        <line x1="14" y1="34" x2="86" y2="34" stroke="currentColor" strokeOpacity=".2" />
+        <line x1="50" y1="4" x2="50" y2="64" stroke="currentColor" strokeOpacity=".2" />
+        {CRIME_STATES.map(([x, y], i) => <circle key={i} className="cv-dot" cx={x} cy={y} r="1.4" fill="currentColor" fillOpacity=".35" style={{ '--i': i }} />)}
+        {CRIME_VARS.map(([label, x, y], i) => (
+          <g key={label}>
+            <line className="cv-draw" x1="50" y1="34" x2={x} y2={y} stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" pathLength="100" style={{ '--i': i }} />
+            <circle cx={x} cy={y} r="1.6" fill="currentColor" />
+            <text className="cv-label" x={x + (x < 50 ? -2 : 2)} y={y - 2.5} textAnchor={x < 50 ? 'end' : 'start'} fontSize="5" fontWeight="700" fill="currentColor" style={{ '--i': i }}>{label}</text>
+          </g>
+        ))}
+      </svg>
+    </div>
+  );
+}
+
+// EPSM : tableau de bord filtrable ; chaque filtre activé redessine les barres.
+const EPSM_FILTERS = ['Sexe', 'Unité', 'Âge'];
+const EPSM_BARS = [[60, 35, 75], [45, 70, 40], [80, 50, 55], [35, 60, 85], [65, 40, 50], [50, 75, 35]];
+
+function EpsmCover() {
+  const [ref, play] = usePlayWhenVisible();
+  return (
+    <div ref={ref} className={`${PANEL} ${play ? 'is-playing' : ''}`}>
+      <div className={PANEL_HEAD}>
+        <span className={PANEL_TITLE}>Hospitalisations</span>
+        <span className="ml-auto flex gap-1">
+          {EPSM_FILTERS.map((f, i) => <span key={f} className="cv-tab rounded-full border border-black/10 px-1.5 py-0.5 text-[9px] font-bold text-muted dark:border-white/15" style={{ '--i': i }}>{f}</span>)}
+        </span>
+      </div>
+      <div className="flex flex-1 items-end gap-[5%] px-[7%] pb-[6%] pt-[8%]">
+        {EPSM_BARS.map(([a, b, c], i) => (
+          <span key={i} className="cv-bar flex-1 rounded-t-[4px] bg-turquoise/80" style={{ '--h0': `${a}%`, '--h1': `${b}%`, '--h2': `${c}%`, '--i': i }} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function ProjectCover({ project, className = '' }) {
   const c = TONES[project.tone];
   const style = project.coverStyle ?? 'frame';
@@ -761,6 +866,10 @@ function ProjectCover({ project, className = '' }) {
         {style === 'scraping' && <ScrapingCover />}
         {style === 'budget' && <BudgetCover />}
         {style === 'clusters' && <ClusterCover />}
+        {style === 'deepcut' && <DeepCutCover />}
+        {style === 'jarvis' && <JarvisCover />}
+        {style === 'crime' && <CrimeCover />}
+        {style === 'epsm' && <EpsmCover />}
         {style === 'logo' && (
           <div className="absolute inset-[13%] rounded-xl border border-black/5 bg-white p-[5%] shadow-lg shadow-black/5 transition-transform duration-500 group-hover:-translate-y-1.5">
             <img src={project.cover} alt="" loading="lazy" className="h-full w-full object-contain" />
