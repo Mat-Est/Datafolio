@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   ArrowLeft,
   ArrowRight,
@@ -189,9 +190,25 @@ function useParallax(viewKey) {
 }
 
 // Apparition douce des blocs [.reveal] quand ils entrent dans l'écran.
+// Transition de vue native quand le navigateur la propose (sinon, changement direct).
+const withViewTransition = (update, kind) => {
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || reduce) { update(); return; }
+  const root = document.documentElement;
+  if (kind) root.classList.add(kind);
+  const vt = document.startViewTransition(() => flushSync(update));
+  vt.ready.catch(() => {}); // transition interrompue par une autre : rien à signaler
+  vt.finished.finally(() => { if (kind) root.classList.remove(kind); });
+};
+
 function useReveal(viewKey) {
   useEffect(() => {
     const els = document.querySelectorAll('.reveal:not(.is-visible)');
+    // Cascade : les éléments voisins apparaissent l'un après l'autre (au plus 4 crans).
+    els.forEach((el) => {
+      const i = Array.prototype.indexOf.call(el.parentElement?.children ?? [], el);
+      el.style.setProperty('--d', `${Math.min(Math.max(i, 0), 4) * 90}ms`);
+    });
     if (!('IntersectionObserver' in window)) {
       els.forEach((el) => el.classList.add('is-visible'));
       return undefined;
@@ -1371,7 +1388,7 @@ export default function App() {
   useReveal(`${project ? project.slug : 'home'}-${lang}`);
 
   useEffect(() => {
-    const onHash = () => setRoute(parseHash());
+    const onHash = () => withViewTransition(() => setRoute(parseHash()));
     window.addEventListener('hashchange', onHash);
     window.addEventListener('popstate', onHash);
 
@@ -1387,7 +1404,7 @@ export default function App() {
       const clean = window.location.pathname + window.location.search;
       if (parseHash().project) {
         window.history.pushState(null, '', clean);
-        setRoute({ project: null, section: id });
+        withViewTransition(() => setRoute({ project: null, section: id }));
         return;
       }
       window.history.replaceState(null, '', clean);
@@ -1440,7 +1457,10 @@ export default function App() {
 
   const toggleTheme = () => {
     const next = !dark;
-    setDark(next);
+    withViewTransition(() => {
+      setDark(next);
+      document.documentElement.classList.toggle('dark', next);
+    }, 'vt-theme');
     storage.set('theme', next ? 'dark' : 'light');
   };
 
