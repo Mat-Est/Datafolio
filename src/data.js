@@ -350,7 +350,7 @@ export const projects = [
     },
     tags: ['TypeScript', 'React', 'Spicetify', 'Gemini API', 'Vitest'],
     cover: 'images/deep-cut/couverture.jpg',
-    coverStyle: 'deepcut',
+    coverStyle: 'frame',
     images: [
       'images/deep-cut/couverture.jpg',
       'images/deep-cut/reponse.png',
