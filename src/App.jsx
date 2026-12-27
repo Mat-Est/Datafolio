@@ -211,10 +211,6 @@ const glideTo = (targetY) => {
   const endY = Math.max(0, Math.min(targetY, max));
   const dist = endY - startY;
   if (Math.abs(dist) < 2) return;
-  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
-    window.scrollTo({ top: endY, behavior: 'instant' });
-    return;
-  }
   const duration = Math.min(1500, Math.max(800, 550 + Math.abs(dist) * 0.4));
   const ease = (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2); // quintique in-out
   const start = performance.now();
