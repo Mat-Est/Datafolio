@@ -311,7 +311,7 @@ function TwinkleDots() {
     const tick = (now) => {
       frame = 0;
       if (!visible) return;
-      if (now - last > 70) {
+      if (now - last > (reduce ? 220 : 70)) {
         last = now;
         const total = cols * rows;
         for (let k = 0; k < 3 && lit.size < total / 12; k++) {
@@ -328,15 +328,14 @@ function TwinkleDots() {
     ro.observe(canvas);
     const mo = new MutationObserver(() => draw(performance.now()));
     mo.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-    let io;
-    if (!reduce) {
-      io = new IntersectionObserver(([e]) => {
-        visible = e.isIntersecting;
-        if (visible && !frame) frame = requestAnimationFrame(tick);
-      });
-      io.observe(canvas);
-    }
-    return () => { cancelAnimationFrame(frame); ro.disconnect(); mo.disconnect(); io?.disconnect(); lit = new Map(); };
+    // Le scintillement reste actif même si le système réduit les animations : les points
+    // ne se déplacent pas, ils s'allument doucement (plus lentement dans ce cas).
+    const io = new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      if (visible && !frame) frame = requestAnimationFrame(tick);
+    });
+    io.observe(canvas);
+    return () => { cancelAnimationFrame(frame); ro.disconnect(); mo.disconnect(); io.disconnect(); lit = new Map(); };
   }, []);
   return <canvas ref={ref} aria-hidden="true" className="block h-full w-full" />;
 }
