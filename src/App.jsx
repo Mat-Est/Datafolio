@@ -201,6 +201,37 @@ const withViewTransition = (update, kind) => {
   vt.finished.finally(() => { if (kind) root.classList.remove(kind); });
 };
 
+// Défilement « glissé » vers une ancre : courbe douce (lente au départ, freinage long),
+// durée selon la distance. Un geste du visiteur (molette, toucher, clavier) l'interrompt.
+let glideFrame = 0;
+const glideTo = (targetY) => {
+  cancelAnimationFrame(glideFrame);
+  const startY = window.scrollY;
+  const max = document.documentElement.scrollHeight - window.innerHeight;
+  const endY = Math.max(0, Math.min(targetY, max));
+  const dist = endY - startY;
+  if (Math.abs(dist) < 2) return;
+  if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    window.scrollTo({ top: endY, behavior: 'instant' });
+    return;
+  }
+  const duration = Math.min(1500, Math.max(800, 550 + Math.abs(dist) * 0.4));
+  const ease = (t) => (t < 0.5 ? 16 * t ** 5 : 1 - (-2 * t + 2) ** 5 / 2); // quintique in-out
+  const start = performance.now();
+  const stop = () => {
+    cancelAnimationFrame(glideFrame);
+    ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.removeEventListener(ev, stop));
+  };
+  ['wheel', 'touchstart', 'keydown'].forEach((ev) => window.addEventListener(ev, stop, { passive: true }));
+  const step = (now) => {
+    const t = Math.min(1, (now - start) / duration);
+    window.scrollTo({ top: startY + dist * ease(t), behavior: 'instant' });
+    if (t < 1) glideFrame = requestAnimationFrame(step);
+    else stop();
+  };
+  glideFrame = requestAnimationFrame(step);
+};
+
 function useReveal(viewKey) {
   useEffect(() => {
     const els = document.querySelectorAll('.reveal:not(.is-visible)');
@@ -1408,8 +1439,11 @@ export default function App() {
         return;
       }
       window.history.replaceState(null, '', clean);
-      if (id === 'top' || !id) window.scrollTo({ top: 0, behavior: 'smooth' });
-      else document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+      if (id === 'top' || !id) glideTo(0);
+      else {
+        const el = document.getElementById(id);
+        if (el) glideTo(el.getBoundingClientRect().top + window.scrollY - (parseFloat(getComputedStyle(el).scrollMarginTop) || 0));
+      }
     };
     document.addEventListener('click', onClick);
     return () => {
