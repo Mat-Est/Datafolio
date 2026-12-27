@@ -161,7 +161,6 @@ function useActiveSection(enabled) {
 // [data-scale] ajoute un zoom pour que l'image ne laisse pas de bord vide en bougeant.
 function useParallax(viewKey) {
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
     let frame = 0;
     const update = () => {
       frame = 0;
@@ -192,8 +191,7 @@ function useParallax(viewKey) {
 // Apparition douce des blocs [.reveal] quand ils entrent dans l'écran.
 // Transition de vue native quand le navigateur la propose (sinon, changement direct).
 const withViewTransition = (update, kind) => {
-  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  if (!document.startViewTransition || reduce) { update(); return; }
+  if (!document.startViewTransition) { update(); return; }
   const root = document.documentElement;
   if (kind) root.classList.add(kind);
   const vt = document.startViewTransition(() => flushSync(update));
@@ -1238,7 +1236,7 @@ function ProjectDetail({ project, t, lang }) {
 // préparées à l'avance (pas d'IA en ligne) : choisir une question ouvre le projet concerné,
 // puis la réponse s'écrit dans le panneau.
 const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  false; // animations toujours jouées, même si le système demande de les réduire
 
 function JarvisOrb({ size = 'lg', busy = false }) {
   return (

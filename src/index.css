@@ -54,9 +54,7 @@
     color-scheme: dark;
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    html { scroll-behavior: smooth; }
-  }
+  html { scroll-behavior: smooth; }
 
   body {
     @apply bg-paper font-sans text-ink antialiased;
@@ -106,7 +104,6 @@
   /* Apparition : fondu, légère montée et flou qui se dissipe ; décalage en cascade (--d). */
   .reveal { opacity: 0; transform: translateY(28px) scale(.985); filter: blur(6px); transition: opacity .9s var(--ease-out), transform 1s var(--ease-out), filter .9s var(--ease-out); transition-delay: var(--d, 0ms); will-change: opacity, transform; }
   .reveal.is-visible { opacity: 1; transform: none; filter: none; }
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
 
 
 
@@ -181,10 +178,6 @@
   90%, 100% { opacity: 0; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .quality-badge, .quality-count { opacity: 1; transform: none; animation: none !important; }
-  .quality-scan { display: none; }
-}
 
 /* --- Visuels animés : web scraping, budget, playlists (même principe que Crédit Agricole) --- */
 @layer components {
@@ -330,14 +323,6 @@
 @keyframes assistant-dot { 0%, 100% { opacity: .3; transform: translateY(0); } 50% { opacity: 1; transform: translateY(-2px); } }
 @keyframes assistant-caret { 50% { opacity: 0; } }
 
-@media (prefers-reduced-motion: reduce) {
-  .scrape-tile, .scrape-packet, .scrape-db, .scrape-newrow { animation: none !important; }
-  .jorb-dots, .jorb-ring, .jorb-core, .assistant-panel, .assistant-view, .assistant-msg, .assistant-dot, .page-enter { animation: none !important; }
-  .budget-forecast, .cluster-k, .cluster-pill { opacity: 1; transform: none; animation: none !important; }
-  .budget-bar { height: var(--h); animation: none !important; }
-  .budget-donut { stroke-dasharray: 68 100; animation: none !important; }
-  .cluster-dot { opacity: 1; left: var(--x1); top: var(--y1); filter: none; animation: none !important; }
-}
 
 
 /* Transitions de vue natives (View Transitions API) : l'ancienne page s'efface vers le haut,
@@ -351,7 +336,3 @@ html.vt-theme::view-transition-new(root) { animation-direction: reverse; }
 @keyframes vt-fade { to { opacity: 0; } }
 /* Avec les transitions natives, le fondu CSS de secours n'est plus nécessaire. */
 @supports (view-transition-name: none) { .page-enter { animation: none; } }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-old(root), ::view-transition-new(root) { animation: none !important; }
-  .reveal { filter: none; transition: none; }
-}
